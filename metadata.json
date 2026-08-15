@@ -1,0 +1,6 @@
+{
+  "name": "RSC-20 Inscription Protocol",
+  "description": "The premier inscription protocol on Robinhood Chain featuring efficient minting, live transaction indexer, and interactive Web3 dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

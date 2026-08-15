@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --color-robinhood: #00FF66;
+    --color-robinhood-dark: #00CC52;
+    --color-robinhood-glow: rgba(0, 255, 102, 0.25);
+    --bg-dark: #070B08;
+    --bg-card: #0D140F;
+    --bg-card-hover: #121E17;
+    --border-neon: rgba(0, 255, 102, 0.2);
+  }
+
+  body {
+    background-color: var(--bg-dark);
+    color: #E2E8F0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    overflow-x: hidden;
+  }
+}
+
+/* Custom Neon Glow Utilities */
+.neon-border {
+  border: 1px solid rgba(0, 255, 102, 0.3);
+  box-shadow: 0 0 15px rgba(0, 255, 102, 0.1);
+}
+
+.neon-border-strong {
+  border: 1px solid rgba(0, 255, 102, 0.6);
+  box-shadow: 0 0 25px rgba(0, 255, 102, 0.25);
+}
+
+.neon-text-glow {
+  text-shadow: 0 0 12px rgba(0, 255, 102, 0.6);
+}
+
+.neon-bg-glow {
+  box-shadow: inset 0 0 30px rgba(0, 255, 102, 0.12), 0 0 20px rgba(0, 255, 102, 0.15);
+}
+
+.cyber-grid {
+  background-image: linear-gradient(to right, rgba(0, 255, 102, 0.04) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(0, 255, 102, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.radial-glow {
+  background: radial-gradient(circle at 50% 20%, rgba(0, 255, 102, 0.15) 0%, rgba(7, 11, 8, 0) 70%);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #070B08;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1B2E22;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #00FF66;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.03); }
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 4s infinite ease-in-out;
+}
+
+@keyframes scanline {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(1000%); }
+}
+
+.animate-scanline {
+  animation: scanline 8s linear infinite;
+}
