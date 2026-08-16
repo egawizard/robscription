@@ -36,23 +36,53 @@ export const MilliRealMintModal: React.FC<MilliRealMintModalProps> = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
+  // NOTE: 'rpc.robinhoodchain.com' does not resolve — it is not a real Robinhood
+  // Chain endpoint. Use the official mainnet RPC + a public fallback (no API key),
+  // and never depend on window.ethereum here so stats load real-time for everyone,
+  // connected or not.
+  const MILLI_RPC_URLS = [
+    'https://rpc.mainnet.chain.robinhood.com', // official Robinhood Chain mainnet RPC
+    'https://rpc.arrowrpc.com'                 // public fallback, no key required
+  ];
+
+  const getMilliReadOnlyContract = (rpcUrl: string) => {
+    const provider = new ethers.JsonRpcProvider(rpcUrl);
+    return new ethers.Contract(MILLI_CONTRACT_ADDRESS, MILLI_ABI, provider);
+  };
+
   const fetchOnChainData = async () => {
     try {
       setLoadingStats(true);
-      
-      let rpcProvider;
-      if (window.ethereum) {
-        rpcProvider = new ethers.BrowserProvider(window.ethereum as any);
-      } else {
-        rpcProvider = new ethers.JsonRpcProvider('https://rpc.robinhoodchain.com');
+
+      let probedTotalMints: bigint | null = null;
+      let milliContractReadOnly: ethers.Contract | null = null;
+      let lastError: unknown = null;
+
+      // Try each configured RPC in order until one responds successfully.
+      for (const rpcUrl of MILLI_RPC_URLS) {
+        try {
+          const candidate = getMilliReadOnlyContract(rpcUrl);
+          probedTotalMints = await candidate.totalMints();
+          milliContractReadOnly = candidate;
+          lastError = null;
+          break;
+        } catch (e) {
+          lastError = e;
+          console.warn(`[$MILLI] RPC failed (${rpcUrl}):`, (e as any)?.shortMessage || (e as any)?.message || e);
+        }
       }
-      const milliContractReadOnly = new ethers.Contract(MILLI_CONTRACT_ADDRESS, MILLI_ABI, rpcProvider);
+
+      if (!milliContractReadOnly) {
+        console.warn('[$MILLI] All RPC endpoints failed, could not fetch on-chain stats.', lastError);
+        setLoadingStats(false);
+        return;
+      }
       
       try {
         let totalMints = 0;
         try {
-          const tm = await milliContractReadOnly.totalMints();
-          totalMints = Number(tm);
+          if (probedTotalMints === null) throw new Error('totalMints unavailable');
+          totalMints = Number(probedTotalMints);
         } catch(e) {
           const ts = await milliContractReadOnly.totalSupply();
           if (ts > BigInt(500000)) {
