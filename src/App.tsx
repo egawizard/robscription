@@ -109,34 +109,40 @@ export default function App() {
   };
 
 
+  // Dedicated public RPC provider for $MILLI, independent from wallet connection state.
+  // Never use window.ethereum / BrowserProvider here so the indexer stays real-time
+  // and works identically whether or not the user has connected a wallet.
+  const MILLI_CONTRACT_ADDRESS = '0x211f03ACa1F0D096D56ba277A4B13a95E177f1Bc';
+  const MILLI_RPC_URLS = [
+    'https://rpc.robinhoodchain.com',
+    'https://rpc.robinhood-chain.com' // secondary fallback endpoint, in case primary is rate-limited/down
+  ];
+
+  const getMilliReadContract = (rpcUrl: string) => {
+    const abi = [
+      'function totalSupply() view returns (uint256)',
+      'function totalMints() view returns (uint256)',
+      'event Minted(address indexed minter, uint256 amount, uint256 mintNumber)'
+    ];
+    const provider = new ethers.JsonRpcProvider(rpcUrl);
+    return new ethers.Contract(MILLI_CONTRACT_ADDRESS, abi, provider);
+  };
+
   const fetchOnChainMilliSupply = async () => {
     try {
-      let rpcProvider;
-      if (window.ethereum) {
-        rpcProvider = new ethers.BrowserProvider(window.ethereum as any);
-      } else {
-        rpcProvider = new ethers.JsonRpcProvider('https://rpc.robinhoodchain.com');
-      }
-      
-      const abi = [
-        'function totalSupply() view returns (uint256)', 
-        'function totalMints() view returns (uint256)',
-        'event Minted(address indexed minter, uint256 amount, uint256 mintNumber)'
-      ];
-      const milliContract = new ethers.Contract('0x211f03ACa1F0D096D56ba277A4B13a95E177f1Bc', abi, rpcProvider);
-      
+      let milliContract = getMilliReadContract(MILLI_RPC_URLS[0]);
+
       let totalMints = 0;
       let holdersCount = 0;
-      
+
       try {
         const tm = await milliContract.totalMints();
         totalMints = Number(tm);
       } catch (e) {
-        console.warn('Could not read totalMints directly, trying totalSupply...', e);
+        console.warn('Could not read totalMints from primary RPC, trying fallback RPC...', e);
         try {
-          const fallbackProvider = new ethers.JsonRpcProvider('https://rpc.robinhoodchain.com');
-          const fallbackContract = new ethers.Contract('0x211f03ACa1F0D096D56ba277A4B13a95E177f1Bc', abi, fallbackProvider);
-          const tmFallback = await fallbackContract.totalMints();
+          milliContract = getMilliReadContract(MILLI_RPC_URLS[1]);
+          const tmFallback = await milliContract.totalMints();
           totalMints = Number(tmFallback);
         } catch (fallbackErr) {
            console.warn('Fallback totalMints failed, using 0', fallbackErr);
