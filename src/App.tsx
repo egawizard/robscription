@@ -113,9 +113,12 @@ export default function App() {
   // Never use window.ethereum / BrowserProvider here so the indexer stays real-time
   // and works identically whether or not the user has connected a wallet.
   const MILLI_CONTRACT_ADDRESS = '0x211f03ACa1F0D096D56ba277A4B13a95E177f1Bc';
+  // NOTE: the previous URL 'rpc.robinhoodchain.com' does not resolve — it is not
+  // a real Robinhood Chain endpoint, which is why $MILLI always silently failed
+  // and stayed at 0. Official RPC + a known public fallback (no API key required):
   const MILLI_RPC_URLS = [
-    'https://rpc.robinhoodchain.com',
-    'https://rpc.robinhood-chain.com' // secondary fallback endpoint, in case primary is rate-limited/down
+    'https://rpc.mainnet.chain.robinhood.com', // official Robinhood Chain mainnet RPC
+    'https://rpc.arrowrpc.com'                 // public fallback, no key required
   ];
 
   const getMilliReadContract = (rpcUrl: string) => {
@@ -130,27 +133,32 @@ export default function App() {
 
   const fetchOnChainMilliSupply = async () => {
     try {
-      let milliContract = getMilliReadContract(MILLI_RPC_URLS[0]);
-
       let totalMints = 0;
       let holdersCount = 0;
+      let milliContract: ethers.Contract | null = null;
+      let lastError: unknown = null;
 
-      try {
-        const tm = await milliContract.totalMints();
-        totalMints = Number(tm);
-      } catch (e) {
-        console.warn('Could not read totalMints from primary RPC, trying fallback RPC...', e);
+      // Try each configured RPC in order until one responds successfully.
+      for (const rpcUrl of MILLI_RPC_URLS) {
         try {
-          milliContract = getMilliReadContract(MILLI_RPC_URLS[1]);
-          const tmFallback = await milliContract.totalMints();
-          totalMints = Number(tmFallback);
-        } catch (fallbackErr) {
-           console.warn('Fallback totalMints failed, using 0', fallbackErr);
+          const candidate = getMilliReadContract(rpcUrl);
+          const tm = await candidate.totalMints();
+          totalMints = Number(tm);
+          milliContract = candidate;
+          lastError = null;
+          break;
+        } catch (e) {
+          lastError = e;
+          console.warn(`[$MILLI] RPC failed (${rpcUrl}):`, (e as any)?.shortMessage || (e as any)?.message || e);
         }
       }
 
+      if (lastError && !milliContract) {
+        console.warn('[$MILLI] All RPC endpoints failed, could not fetch totalMints.', lastError);
+      }
+
       // Query real holders from Minted events to get 100% accurate on-chain data
-      if (totalMints > 0) {
+      if (totalMints > 0 && milliContract) {
         try {
            const filter = milliContract.filters.Minted();
            // Get logs from the beginning (since there are very few mints right now)
