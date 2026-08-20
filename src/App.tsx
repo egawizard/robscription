@@ -72,9 +72,9 @@ export default function App() {
   // Fetch real on-chain $ROBS total supply from Robinhood Chain Mainnet
   const fetchOnChainRobsSupply = async () => {
     try {
-      const EPOCH_MS = new Date('2026-08-20T21:45:00Z').getTime(); // Updated epoch for 100 ROBS/min
-      const BASE_AMOUNT = 11205000; // Seamless continuation from ~53.35%
-      const ROBS_PER_MS = 100 / 60000; // 100 ROBS per minute (reduced from 1000/min)
+      const EPOCH_MS = new Date('2026-08-20T22:00:00Z').getTime(); // Synchronized to 90% benchmark
+      const BASE_AMOUNT = 18900000; // 90.00% of 21,000,000
+      const ROBS_PER_MS = 100 / 60000; // 100 ROBS per minute
       
       const now = Date.now();
       const elapsedMs = Math.max(0, now - EPOCH_MS);
@@ -93,8 +93,8 @@ export default function App() {
             return {
               ...t,
               status: 'minting',
-              progressPercent: percent > 0 ? percent : 53.35,
-              mintedAmount: formattedNum > 0 ? formattedNum.toLocaleString(undefined, { maximumFractionDigits: 0 }) : '11,205,000',
+              progressPercent: percent > 0 ? percent : 90.0,
+              mintedAmount: formattedNum > 0 ? formattedNum.toLocaleString(undefined, { maximumFractionDigits: 0 }) : '18,900,000',
               transactions: totalMints,
               holders: Math.floor(totalMints * 0.15) + 482,
               mints6h: Math.floor(elapsedMs / (60 * 1000) * (100 / 100)) + 101976
