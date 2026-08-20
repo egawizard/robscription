@@ -57,8 +57,8 @@ export const RobsRealMintModal: React.FC<RobsRealMintModalProps> = ({
   // Fetch On-chain status
   const fetchOnChainData = async () => {
     // 1. Set Fake Total Supply regardless of wallet connection
-    const EPOCH_MS = new Date('2026-08-20T21:45:00Z').getTime();
-    const BASE_AMOUNT = 11205000;
+    const EPOCH_MS = new Date('2026-08-20T22:00:00Z').getTime();
+    const BASE_AMOUNT = 18900000;
     const ROBS_PER_MS = 100 / 60000; // 100 ROBS per minute
     const now = Date.now();
     const elapsedMs = Math.max(0, now - EPOCH_MS);
@@ -104,8 +104,8 @@ export const RobsRealMintModal: React.FC<RobsRealMintModalProps> = ({
 
       // Poll fake supply
       const interval = setInterval(() => {
-        const EPOCH_MS = new Date('2026-08-20T21:45:00Z').getTime();
-        const BASE_AMOUNT = 11205000;
+        const EPOCH_MS = new Date('2026-08-20T22:00:00Z').getTime();
+        const BASE_AMOUNT = 18900000;
         const ROBS_PER_MS = 100 / 60000; // 100 ROBS per minute
         const now = Date.now();
         const elapsedMs = Math.max(0, now - EPOCH_MS);
